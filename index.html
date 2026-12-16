@@ -106,7 +106,7 @@ form input,form select,form textarea{width:100%;padding:10px;font:16px Arial;bor
 <div class="tk" id="tk"><span>★ ASCOLTA “PANICO A BRIANZA” ★ SCARICA ALBUM E INSTRUMENTAL GRATIS ★ GUARDA IL TESTO ANNOTATO DI “VIAGGIO ESOTERIKO” ★ C’È UN SEGRETO NASCOSTO NEL TESTO ★&nbsp;&nbsp;&nbsp;★ ASCOLTA “PANICO A BRIANZA” ★ SCARICA ALBUM E INSTRUMENTAL GRATIS ★ GUARDA IL TESTO ANNOTATO DI “VIAGGIO ESOTERIKO” ★ C’È UN SEGRETO NASCOSTO NEL TESTO ★&nbsp;&nbsp;&nbsp;★ ASCOLTA “PANICO A BRIANZA” ★ SCARICA ALBUM E INSTRUMENTAL GRATIS ★ GUARDA IL TESTO ANNOTATO DI “VIAGGIO ESOTERIKO” ★ C’È UN SEGRETO NASCOSTO NEL TESTO ★&nbsp;&nbsp;&nbsp;★ ASCOLTA “PANICO A BRIANZA” ★ SCARICA ALBUM E INSTRUMENTAL GRATIS ★ GUARDA IL TESTO ANNOTATO DI “VIAGGIO ESOTERIKO” ★ C’È UN SEGRETO NASCOSTO NEL TESTO ★&nbsp;&nbsp;&nbsp;</span><button id="tkx" aria-label="Chiudi il banner" title="Chiudi il banner"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <div id="w">
  <div class="top"><a class="logo" href="#home">ZI UNIT</a>
-  <div class="tl"><a href="#info">Info</a><a href="#cd">Prenota il CD</a><a href="#testi">Testi</a><a href="#temi">Temi</a><button id="tb" aria-label="Cambia tema chiaro/scuro" title="Chiaro / scuro">☀</button></div></div>
+  <div class="tl"><a href="#info">Info</a><a href="#cd">Prenota il CD</a><a href="#testi">Testi</a><a href="#temi">Temi</a><button id="tb" aria-label="Cambia tema chiaro/scuro" title="Chiaro / scuro"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2"><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l2.1 2.1"/></g></svg></button></div></div>
  <div class="bars">
   <div class="bar"><a href="#home">Home</a><a href="#musica">Musica</a><a href="#testi">Testi</a><a href="#foto">Foto</a><a href="#video">Video</a><a href="#cd">CD</a><a href="#temi">Temi</a><a href="#info">Info</a></div>
   <div class="bar" id="b2"></div>
@@ -121,7 +121,7 @@ form input,form select,form textarea{width:100%;padding:10px;font:16px Arial;bor
   <div class="mid" id="m"></div>
   <div class="rt" id="rt"></div>
  </div>
- <div class="foot"><img src="img/ohio.png" alt="Ohio Welcomes You" style="width:150px;margin-bottom:8px"><br><a href="#info">Info</a>|<a href="#cd">Prenota il CD</a>|<a href="#testi">Testi</a><br>Sei il visitatore n. <b id="vis"></b><br>© 2026 ZI UNIT CORP© · v7</div>
+ <div class="foot"><img src="img/ohio.png" alt="Ohio Welcomes You" style="width:150px;margin-bottom:8px"><br><a href="#info">Info</a>|<a href="#cd">Prenota il CD</a>|<a href="#testi">Testi</a><br>Sei il visitatore n. <b id="vis"></b><br>© 2026 ZI UNIT CORP© · v8</div>
 </div>
 
 <div id="pl">
@@ -205,12 +205,14 @@ function gxs(k){const files=SCAN[k];if(!files||!files.length)return"";
  GLI2.forEach(f=>base.add(f.split("/").pop().replace(/\.\w+$/,"")));
  return grp(dir,files).filter(it=>!base.has(it.k)).map(it=>`<div><a href="#" data-lb2="${it.f}"><img src="${it.t}" alt="" loading="lazy"></a></div>`).join("")}
 async function scanDir(u){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)return null;const t=await r.text();
-  if(!/<a[\s>]/i.test(t))return null;
+  if(!/<a[\s>]/i.test(t)||!/directory listing|index of/i.test(t))return null; // deve essere un vero listing, non la 404 del sito
   const d=new DOMParser().parseFromString(t,"text/html");
   return[...d.querySelectorAll("a")].map(a=>a.getAttribute("href")||"").map(h=>decodeURIComponent(h)).map(h=>h.split("/").pop())
-   .filter(f=>f&&/\.\w{1,5}$/i.test(f)&&!/^(index\.|\.gitkeep|\.ht)/i.test(f))}catch(e){return null}}
-async function scanDir2(u){try{const r=await fetch(u+"manifest.json",{cache:"no-store"});if(r.ok){const j=await r.json();if(Array.isArray(j))return j.filter(x=>typeof x=="string")}}catch(e){}
- return scanDir(u)}
+   .filter(f=>f&&/\.\w{1,5}$/i.test(f)&&!/^(index\.|\.gitkeep|\.ht|manifest\.json)/i.test(f))}catch(e){return null}}
+async function scanDir2(u){const out=new Map(); // unisce manifest.json e listing della cartella
+ try{const r=await fetch(u+"manifest.json",{cache:"no-store"});if(r.ok){const j=await r.json();if(Array.isArray(j))j.forEach(x=>{if(typeof x=="string"&&x)out.set(x,1)})}}catch(e){}
+ const f=await scanDir(u);if(f)f.forEach(x=>out.set(x,1));
+ return[...out.keys()]}
 function countNew(k,f){if(!f)return 0;
  if(k=="mc"||k=="cop"){const dir=k=="mc"?"img/gli-mc/":"img/archivio-copertine/";
   const base=new Set([...GLI,...ARCHIVIO].map(x=>x[0].split("/").pop()));
@@ -227,6 +229,10 @@ const INFO={bio:"Zi Unit Gon Get Tha' Globe",email:"redelsesso30@gmail.com",cdEn
 const SUN='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2"><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1"/></g></svg>';
 const MOON='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>';
 const ICON={play:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',pause:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',rep:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',rep1:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><text x="12" y="15" font-size="10" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle" font-family="Arial">1</text></svg>'};
+const PL2='<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+const INOTE='<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M9 18a3 3 0 1 1-2-2.8V5l11-2v11a3 3 0 1 1-2-2.8V6.5L9 8.2z"/></svg>';
+const IMIC='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>';
+const IDL='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 12l5 5 5-5"/><path d="M5 20h14"/></svg>';
 const TEMI=[
  {id:"bianco",n:"Tema chiaro",m:"light",v:{"--bg":"#fff","--fg":"#111","--pnl":"#f4f4f4","--bd":"#999","--hd":"#000","--row":"#eee","--inp":"#fff","--nt":"#f2f2f2","--mkbg":"#ffe9a8","--mkfg":"#6a4b00","--tk1":"#e33","--bar1":"#444","--bar2":"#000","--bt1":"#e33","--a":"#c00"}},
  {id:"nero",n:"Tema scuro",m:"dark",v:{"--bg":"#141414","--fg":"#ddd","--pnl":"#1d1d1d","--bd":"#555","--hd":"#000","--row":"#1a1a1a","--inp":"#111","--nt":"#242424","--mkbg":"#4d3b00","--mkfg":"#ffd76a","--tk1":"#e33","--bar1":"#444","--bar2":"#000","--bt1":"#e33","--a":"#c00"}},
@@ -269,28 +275,28 @@ const $=s=>document.querySelector(s),AL=i=>ALB.find(a=>a.id==i);
 const H=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"),Q=s=>H(s).replace(/"/g,"&quot;");
 const lines=id=>(T[id].l||[]).flatMap(s=>s[0]=="#"?K[s.slice(1)]:[s]);
 const img=(b,t,z)=>`<img src="${b}-600.jpg" srcset="${b}-600.jpg 600w,${b}-1200.jpg 1200w" sizes="${z||"(max-width:820px) 90vw,400px"}" alt="${Q(t)}" loading="lazy" onerror="this.style.display='none'">`;
-const grid=()=>`<div class="g">${[...ALB].filter(a=>!a.h).reverse().map(a=>`<div><a href="#album:${a.id}">${img(a.img,a.t,"200px")}</a><a href="#album:${a.id}">${H(a.t)}</a><br>${a.tr.length} tracce · MP3 320kbps<br><span class="red">Scarica gratis!</span></div>`).join("")}</div>`;
+const grid=()=>`<div class="g">${[...ALB].filter(visA).reverse().map(a=>`<div><a href="#album:${a.id}">${img(a.img,a.t,"200px")}</a><a href="#album:${a.id}">${H(a.t)}</a><br>${a.h?"Mixtape in arrivo":a.tr.length+" tracce · MP3 320kbps"}${a.h?"":`<br><span class="red">Scarica gratis!</span>`}</div>`).join("")}</div>`;
 const P={
  home(){
-  const card=a=>`<div class="alb" style="border-top:6px solid ${a.c}"><a href="#album:${a.id}">${img(a.img,a.t,"(max-width:820px) 92vw,320px")}</a><div class="albi"><b><a href="#album:${a.id}">${H(a.t)}</a></b> <span class="red">${a.tr.length} tracce · MP3 320kbps · gratis</span><br><button data-p="${a.id}:0">▶ Ascolta</button> <a class="btn" href="${a.zip}" download>⬇ ZIP</a> <a href="#album:${a.id}">Tracce e testi →</a></div></div>`;
+  const card=a=>{const dt=!!a.h;return `<div class="alb" style="border-top:6px solid ${a.c}"><a href="#album:${a.id}">${img(a.img,a.t,"(max-width:820px) 92vw,320px")}</a><div class="albi"><b><a href="#album:${a.id}">${H(a.t)}</a></b> <span class="red">${dt?"Mixtape · in arrivo":a.tr.length+" tracce · MP3 320kbps · gratis"}</span><br><button ${dt?"data-sec":`data-p="${a.id}:0"`}>${PL2} Ascolta</button> ${dt?"":`<a class="btn" href="${a.zip}" download>${IDL} ZIP</a> `}<a href="#album:${a.id}">Tracce e testi →</a></div></div>`};
   const pt=AL("panico");
-  return `<h1>Scarica e ascolta</h1><div class="albs">${ALB.filter(a=>!a.h).map(card).join("")}</div>${teaser()}
+  return `<h1>Scarica e ascolta</h1><div class="albs">${ALB.filter(visA).map(card).join("")}</div>${teaser()}
   <div class="three">
-  <table><caption>Tracce · ${H(pt.t)}</caption>${pt.tr.map(t=>`<tr><td><a href="#testo:${t}">${H(T[t].n)}</a><td><a class="dl" href="${tsrc(t)}" download="${Q(T[t].n)}.mp3">⬇</a>`).join("")}</table>
+  <table><caption>Tracce · ${H(pt.t)}</caption>${pt.tr.map(t=>`<tr><td><a href="#testo:${t}">${H(T[t].n)}</a><td><a class="dl" href="${tsrc(t)}" download="${Q(T[t].n)}.mp3">${IDL}</a>`).join("")}</table>
   <table><caption>Testi</caption>${Object.keys(T).filter(t=>T[t].l).map(t=>`<tr><td><a href="#testo:${t}">${H(T[t].n)}</a>`).join("")}</table></div>
   <div class="ft"><a href="#foto"><img src="img/gli-mc/membri-collage.gif" alt="La ZI UNIT" loading="lazy"></a></div>`},
  musica(){return `<h1>Musica</h1>${grid()}${teaser()}`},
  album(i){const a=AL(i);if(!a)return P.musica();
-  if(a.h){const righe=[...Array(10)].map((_,k)=>k==0&&U19>=19?`<tr><td>1.<td><b>Dominazione Terrestre</b> <button data-sec>▶ Ascolta</button></tr>`:`<tr><td>${k+1}.<td><span class="bl">Traccia ancora segreta</span></tr>`).join("");
+  if(a.h){const righe=[...Array(10)].map((_,k)=>k==0&&U19>=19?`<tr><td>1.<td><b>Dominazione Terrestre</b> <button data-sec>${PL2} Ascolta</button></tr>`:`<tr><td>${k+1}.<td><span class="bl">Traccia ancora segreta</span></tr>`).join("");
    return `<h1>${H(a.t)}</h1><div class="ft" style="max-width:420px">${img(a.img,a.t)}</div><p><span class="red">Mixtape in arrivo.</span> ${U19>=19?"La traccia 1 è quella che hai trovato nascosta nel testo.":"La tracklist resta segreta: la traccia 1 è nascosta dentro un testo."}</p><table class="tkl">${righe}</table>`}
-  return `<h1>${H(a.t)}</h1><div class="ft">${img(a.img,a.t)}</div><p><span class="red">MP3 320kbps · gratis</span> · <a class="btn" href="${a.zip}" download>Scarica l'album (ZIP)</a> <button data-p="${a.id}:0">▶ Ascolta tutto</button></p>
-  <table class="tkl">${a.tr.map((t,k)=>`<tr><td>${k+1}.<td><a href="#" data-p="${a.id}:${k}">▶ ${H(T[t].n)}</a><br><small>${H(T[t].w||"")}</small><td>${T[t].l?`<a href="#testo:${t}">Testo</a>`:""}<td><a class="dl" href="${tsrc(t)}" download="${Q(T[t].n)}.mp3">⬇ Scarica</a>`).join("")}</table>${i=="panico"?`<h2>Retro copertina</h2><div class="ft" style="max-width:420px">${img("img/archivio-copertine/panico-a-brianza-back","Retro copertina Panico a Brianza")}</div>`:""}`},
- testi(){return `<h1>Testi</h1><table class="tkl">${Object.keys(T).map(t=>`<tr><td><a href="#testo:${t}">${H(T[t].n)}</a><td>${T[t].l?"Testo disponibile":"Skit / strumentale"}`).join("")}</table>`},
+  return `<h1>${H(a.t)}</h1><div class="ft">${img(a.img,a.t)}</div><p><span class="red">MP3 320kbps · gratis</span> · <a class="btn" href="${a.zip}" download>Scarica l'album (ZIP)</a> <button data-p="${a.id}:0">${PL2} Ascolta tutto</button></p>
+  <table class="tkl">${a.tr.map((t,k)=>`<tr><td>${k+1}.<td><a href="#" data-p="${a.id}:${k}">${PL2} ${H(T[t].n)}</a><br><small>${H(T[t].w||"")}</small><td>${T[t].l?`<a href="#testo:${t}">Testo</a>`:""}<td><a class="dl" href="${tsrc(t)}" download="${Q(T[t].n)}.mp3">${IDL} Scarica</a>`).join("")}</table>`},
+ testi(){return `<h1>Testi</h1><table class="tkl">${Object.keys(T).filter(t=>t!="dominazione-terrestre"||U19>=19).map(t=>`<tr><td><a href="#testo:${t}">${H(T[t].n)}</a><td>${T[t].l?"Testo disponibile":"Skit / strumentale"}`).join("")}</table>`},
  testo(id){const t=T[id];if(!t)return P.testi();const an=t.a||[];
   const body=t.l?lines(id).map(s=>{if(!s)return"<br>";let x=H(s),n="";an.forEach(o=>{if(s.includes(o.r)){x=x.replace(H(o.r),m=>`<mark tabindex="0" role="button">${m}</mark>`);n+=`<small class="nt" hidden>${H(o.t)}</small>`}});
    if(id=="viaggio-esoteriko"&&x.includes("l'universo"))x=x.replace("l'universo","l'<span class=\"u19\" tabindex=\"0\" role=\"button\">universo</span>");
    return`<p class="ln">${x}${n}</p>`}).join(""):(t.n.includes("(instrumental)")?"<p>Nessun testo: è la versione strumentale.</p>":"<p>Nessun testo: è una skit.</p>");
-  const al=ALB.find(a=>a.tr.includes(id)),play=al?`<button data-p="${al.id}:${al.tr.indexOf(id)}">▶ Ascolta</button>`:"";
+  const al=ALB.find(a=>a.tr.includes(id)),play=al?`<button data-p="${al.id}:${al.tr.indexOf(id)}">${PL2} Ascolta</button>`:"";
   return `<p><a href="#testi">← Tutti i testi</a></p><h1>${H(t.n)}</h1><p>${H(t.w||"")}</p><p>${play} ${an.length?`<button id="all">Mostra tutte le annotazioni</button>`:""}</p>${an.length?"<p><small>Le frasi evidenziate hanno un'annotazione: toccale per leggerla.</small></p>":""}<div id="ly">${body}</div>`},
  foto(){const gw=a=>`<div class="g">${a.map(f=>`<div><a href="#" data-lb="${f[0]}">${img(f[0],f[1],"200px")}</a></div>`).join("")}</div>`;
   const gs=a=>`<div class="g">${a.map(f=>`<div><a href="#" data-lb2="${f[0]}"><img src="${f[0]}" alt="" loading="lazy"></a></div>`).join("")}</div>`;
@@ -311,11 +317,11 @@ function R(){const[p,a]=(location.hash.slice(1)||"home").split(":"),al=p=="album
  if(al)showTk(); // il banner in alto si riapre quando cambi album
  $("#m").innerHTML=(P[p]||P.home)(a);scrollTo(0,0)}
 /* barre e colonne fisse */
-$("#b2").innerHTML=ALB.filter(a=>!a.h).map(a=>`<a href="#album:${a.id}">${H(a.t)}</a>`).join("");
-$("#sa").innerHTML=ALB.filter(a=>!a.h).map(a=>`<a href="#album:${a.id}">${H(a.t)}</a>`).join("");
+const visA=a=>!a.h||U19>=19; // gli album nascosti escono solo dopo il leak
+function fillBars(){const v=ALB.filter(visA);$("#b2").innerHTML=v.map(a=>`<a href="#album:${a.id}">${H(a.t)}</a>`).join("");$("#sa").innerHTML=v.map(a=>`<a href="#album:${a.id}">${H(a.t)}</a>`).join("")}
 $("#st").innerHTML=Object.keys(T).filter(t=>T[t].l).map(t=>`<a href="#testo:${t}">${H(T[t].n)}</a>`).join("");
 
-$("#q").oninput=e=>{const q=e.target.value.trim().toLowerCase();let o="";if(q.length>1)for(const id in T){if(T[id].n.toLowerCase().includes(q))o+=`<a href="#testo:${id}">🎵 ${H(T[id].n)}</a>`;lines(id).filter(s=>s.toLowerCase().includes(q)).slice(0,2).forEach(s=>o+=`<a href="#testo:${id}">🎤 ${H(s)}</a>`)}$("#sr").innerHTML=o};
+$("#q").oninput=e=>{const q=e.target.value.trim().toLowerCase();let o="";if(q.length>1)for(const id in T){if(id=="dominazione-terrestre"&&U19<19)continue;if(T[id].n.toLowerCase().includes(q))o+=`<a href="#testo:${id}">${INOTE} ${H(T[id].n)}</a>`;lines(id).filter(s=>s.toLowerCase().includes(q)).slice(0,2).forEach(s=>o+=`<a href="#testo:${id}">${IMIC} ${H(s)}</a>`)}$("#sr").innerHTML=o};
 /* player */
 const AU=$("#au");let Qu=[],qi=-1,SH=false,RP=0,drag=false,QALB=null;
 const fmt=s=>!isFinite(s)?"--:--":String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
@@ -353,7 +359,7 @@ function fillRt(){$("#rt").innerHTML=ALB.filter(a=>!a.h||U19>=19).map(a=>`<a hre
 function u19hit(el){
  if(U19>=19){Qu=[LEAK];QALB=LEAK;go(0);toast("Leak sbloccato · Dominazione Terrestre");return}
  U19++;
- if(U19>=19){try{localStorage.zi_leak="1"}catch(e){}toast("LEAK SBLOCCATO · DOMINAZIONE TERRESTRE");Qu=[LEAK];QALB=LEAK;go(0);fillRt();
+ if(U19>=19){try{localStorage.zi_leak="1"}catch(e){}toast("LEAK SBLOCCATO · DOMINAZIONE TERRESTRE");Qu=[LEAK];QALB=LEAK;go(0);fillRt();fillBars();
   const h=location.hash;if(h==""||h=="#home"||h=="#musica"||h=="#album:dominazione-terrestre")R();return}
  const b=$("#u19b"),r=el.getBoundingClientRect();
  b.textContent=U19==1?"premimi 19 volte":(19-U19==1?"ancora 1…":"ancora "+(19-U19));
@@ -380,10 +386,11 @@ document.addEventListener("submit",e=>{if(e.target.id!="cdf")return;e.preventDef
  $("#ok").textContent="Prenotato a nome di "+f.n+"!";
  location.href="mailto:"+INFO.email+"?subject="+encodeURIComponent("Prenotazione CD: "+f.album)+"&body="+encodeURIComponent(`Nome: ${f.n}\nEmail: ${f.email}\nAlbum: ${f.album}\nQuantità: ${f.q}\nNote: ${f.note}`)});
 addEventListener("hashchange",R);
-try{const v=(+localStorage.zi_v||0)+1;localStorage.zi_v=v;$("#vis").textContent=String(1000+v).padStart(6,"0")}catch(e){$("#vis").textContent="001000"}
+try{const v=(+localStorage.zi_v||0)+1;localStorage.zi_v=v;$("#vis").textContent=String(1000+v).padStart(6,"0")}catch(e){$("#vis").textContent="001000"} // di riserva finche non risponde l'API
+try{fetch("https://abacus.jasoncameron.dev/hit/zi-unit-sito-gg/hit",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.value)$("#vis").textContent=String(j.value).padStart(6,"0")}).catch(()=>{})}catch(e){} // contatore vero
  try{applyTheme(localStorage.zi_tema||TEMI[0].id,false)}catch(e){}
  $("#tb").onclick=toggleTheme;
- fillRt();
+ fillRt();fillBars();
  R();
  scanAll();
 </script>
